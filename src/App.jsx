@@ -1,4 +1,5 @@
 ﻿import { useEffect, useRef, useState } from 'react';
+import { useCommercialAnalytics } from './commercialAnalytics.js';
 
 const WHATSAPP_NUMBER = '573206561668';
 const SCHEDULE_CALL_URL = 'https://calendly.com/coachingcristian/diagnostico';
@@ -912,29 +913,13 @@ function App() {
   const [pain,setPain]=useState(-1);
   const [pillar,setPillar]=useState(0);
   const [portal,setPortal]=useState(0);
-  const [consent,setConsent]=useState(false);
-  const [events,setEvents]=useState([]);
-  const [crm,setCrm]=useState(false);
-  const [stage,setStage]=useState('Nuevo');
-  const [note,setNote]=useState('');
-  const [follow,setFollow]=useState('');
-  const [contact,setContact]=useState('');
-  const [saved,setSaved]=useState(null);
   const [current,setCurrent]=useState('inicio');
-  const log=(type,section)=>{if(consent)setEvents(old=>[...old,{type,section,time:new Date().toLocaleTimeString('es-CO')}].slice(-150));};
-  useEffect(()=>{
-    const seen=new Set();
-    const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
-      if(e.isIntersecting){setCurrent(e.target.id);if(consent&&!seen.has(e.target.id)){seen.add(e.target.id);setEvents(old=>[...old,{type:'Sección visible',section:e.target.id,time:new Date().toLocaleTimeString('es-CO')}].slice(-150));}}
-    }),{threshold:0,rootMargin:'-25% 0px -55% 0px'});
-    document.querySelectorAll('[data-pilot-section]').forEach(el=>observer.observe(el));
-    return ()=>observer.disconnect();
-  },[consent]);
-  const book=(label)=>log('Clic Calendly',label);
+  const {choice,choose,withdraw,privacyError,record}=useCommercialAnalytics(setCurrent);
+  const log=(type,section)=>record('interaction',section);
+  const book=(label)=>record('calendar_click',label==='móvil fijo'?'movil':label);
   const Cta=({label='Agendar valoración',place='inicio'})=><a className="btn-primary !min-h-[52px] !px-7 !text-ink" href={SCHEDULE_CALL_URL} target="_blank" rel="noopener noreferrer" onClick={()=>book(place)}>{label}<span aria-hidden="true">↗</span></a>;
   return (
     <main className="min-h-screen overflow-x-clip bg-ink text-smoke pb-24 md:pb-0">
-      <div className="bg-navy px-4 py-2 text-center text-[10px] tracking-wide text-muted">Vista piloto · no es la web publicada</div>
       <header className="sticky top-0 z-30 border-b border-white/10 bg-ink/95 backdrop-blur-lg">
         <nav className="mx-auto flex h-[65px] max-w-7xl items-center justify-between gap-3 px-5 sm:px-8">
           <a href="#inicio" aria-label="Inicio Cristian Núñez"><img src={PROFILE_IMAGE} alt="Cristian Núñez" className="h-8 w-auto max-w-[155px] object-contain sm:h-10 sm:max-w-[220px]"/></a>
@@ -994,10 +979,11 @@ function App() {
       </section>
       <section data-pilot-section id="faq" className="scroll-mt-36 mx-auto max-w-4xl border-t border-white/10 px-5 py-12 sm:px-8"><p className="text-[11px] font-semibold tracking-widest text-accent">ANTES DE EMPEZAR</p><h2 className="mt-3 text-3xl font-semibold">Resuelve tus dudas.</h2><div className="mt-5">{faqItems.map(t=><details key={t.question} onToggle={e=>{if(e.currentTarget.open)log('Abrir pregunta','faq');}} className="border-b border-white/10 py-4"><summary className="cursor-pointer text-sm font-semibold">{t.question}</summary><p className="mt-3 text-sm leading-7 text-muted">{t.answer}</p></details>)}</div></section>
       <section data-pilot-section id="contacto" className="scroll-mt-36 px-5 py-12 sm:px-8"><div className="mx-auto max-w-5xl rounded-[24px] border border-accent/30 bg-deep p-6 sm:p-12"><p className="text-[11px] font-semibold tracking-widest text-accent">03 / HABLEMOS DE TU CASO</p><h2 className="mt-3 max-w-2xl text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">No tienes que esperar al próximo lunes.</h2><p className="mt-4 max-w-md text-sm leading-7 text-muted">En la sesión revisamos tus objetivos, cómo trabajamos y si REBUILD encaja contigo.</p><div className="mt-6"><Cta label="Ver horarios disponibles" place="contacto"/></div><p className="mt-3 text-xs text-muted">Sin obligación de contratar.</p></div></section>
-      <footer id="recursos" data-pilot-section className="border-t border-white/10 px-5 py-10 sm:px-8"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-5"><div><img src={PROFILE_IMAGE} alt="Cristian Núñez" className="h-8 w-auto max-w-[155px] object-contain"/><p className="mt-3 text-xs text-muted">Método REBUILD · Cristian Núñez</p></div><div className="flex flex-wrap items-center gap-4 text-xs text-muted"><button type="button" onClick={()=>setIsEbooksOpen(true)}>E-books y recursos ↗</button><a href={whatsappUrl} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a><a href="https://metodorebuild.com/" target="_blank" rel="noopener noreferrer">Portal alumnos ↗</a><button type="button" onClick={()=>setCrm(true)} className="text-accent">CRM · piloto</button></div></div></footer>
+      <footer id="recursos" data-pilot-section className="border-t border-white/10 px-5 py-10 sm:px-8"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-5"><div><img src={PROFILE_IMAGE} alt="Cristian Núñez" className="h-8 w-auto max-w-[155px] object-contain"/><p className="mt-3 text-xs text-muted">Método REBUILD · Cristian Núñez</p></div><div className="flex flex-wrap items-center gap-4 text-xs text-muted"><button type="button" onClick={()=>setIsEbooksOpen(true)}>E-books y recursos ↗</button><a href={whatsappUrl} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a><a href="https://metodorebuild.com/" target="_blank" rel="noopener noreferrer">Portal alumnos ↗</a><button type="button" onClick={()=>choose("settings")} className="text-accent">Privacidad de navegación</button></div></div></footer>
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-ink/95 px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur md:hidden"><a className="btn-primary w-full" href={SCHEDULE_CALL_URL} target="_blank" rel="noopener noreferrer" onClick={()=>book('móvil fijo')}>Agendar valoración ↗</a></div>
       <EbooksModal isOpen={isEbooksOpen} onClose={()=>setIsEbooksOpen(false)}/><AboutStoryModal isOpen={isAboutOpen} onClose={()=>setIsAboutOpen(false)}/><TestimonialsModal isOpen={areTestimonialsOpen} onClose={()=>setAreTestimonialsOpen(false)}/>
-      {crm&&<div role="dialog" aria-modal="true" aria-label="CRM piloto" className="fixed inset-0 z-[100] overflow-y-auto bg-ink/95 p-4 backdrop-blur"><div className="mx-auto max-w-3xl rounded-2xl border border-white/10 bg-navy p-5 sm:p-8"><div className="flex justify-between gap-4"><div><p className="text-xs text-accent">CRM COMERCIAL / PILOTO</p><h2 className="mt-2 text-2xl font-semibold">Tu recorrido y seguimiento</h2></div><button type="button" onClick={()=>setCrm(false)} aria-label="Cerrar CRM" className="h-10 w-10 rounded-full border border-white/20">×</button></div><p className="mt-3 text-sm text-muted">Solo demostración local, sin envío de datos ni seguimiento de visitantes reales. No introduzcas datos personales.</p><div className="mt-5 flex flex-wrap gap-2"><button type="button" className="btn-primary" onClick={()=>{setConsent(!consent);if(consent)setEvents([]);}}>{consent?'Desactivar y borrar registro':'Activar registro local'}</button><button type="button" className="btn-secondary" onClick={()=>setCrm(false)}>Volver a navegar</button></div><h3 className="mt-7 font-semibold">Eventos de navegación ({events.length})</h3><div className="mt-3 max-h-52 overflow-auto rounded-xl border border-white/10">{events.length?events.map((e,i)=><div key={i} className="flex justify-between gap-3 border-b border-white/10 p-3 text-xs"><span>{e.type} · {e.section}</span><span className="text-muted">{e.time}</span></div>):<p className="p-4 text-sm text-muted">Activa el registro y navega para ver las secciones.</p>}</div><h3 className="mt-7 font-semibold">Oportunidad de ejemplo</h3><div className="mt-4 grid gap-3"><label className="text-sm">Alias ficticio<input value={contact} onChange={e=>setContact(e.target.value)} placeholder="Contacto demo" className="mt-1 w-full rounded-lg border border-white/20 bg-ink p-3"/></label><label className="text-sm">Etapa<select value={stage} onChange={e=>setStage(e.target.value)} className="mt-1 w-full rounded-lg border border-white/20 bg-ink p-3">{['Nuevo','Contactado','Llamada agendada','Llamada realizada','Propuesta enviada','Ganado','Perdido','Seguimiento'].map(s=><option key={s}>{s}</option>)}</select></label><label className="text-sm">Próxima acción<input type="date" value={follow} onChange={e=>setFollow(e.target.value)} className="mt-1 w-full rounded-lg border border-white/20 bg-ink p-3"/></label><label className="text-sm">Nota ficticia<textarea value={note} onChange={e=>setNote(e.target.value)} className="mt-1 w-full rounded-lg border border-white/20 bg-ink p-3"/></label><button type="button" className="btn-primary" onClick={()=>setSaved({contact:contact||'Contacto demo',stage,follow,note,events:[...events]})}>Guardar ficha de prueba</button>{saved&&<p role="status" className="text-sm text-accent">Ficha local guardada: {saved.contact} · {saved.stage}</p>}</div></div></div>}
+      {(choice==='unset'||choice==='settings')&&<aside aria-label="Preferencias de analítica" className="fixed inset-x-3 bottom-[88px] z-[80] mx-auto max-w-lg rounded-2xl border border-white/15 bg-[#192632] p-4 shadow-2xl sm:bottom-5"><p className="text-sm font-semibold text-smoke">Tu privacidad</p><p className="mt-2 text-xs leading-5 text-muted">Si aceptas, medimos las secciones visitadas, el tiempo activo y los clics de agendamiento para mejorar esta web. No registramos respuestas personales ni información médica. Puedes navegar sin aceptar o retirar tu autorización desde el pie de página.</p>{privacyError&&<p role="alert" className="mt-2 text-xs text-smoke">{privacyError}</p>}<div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={()=>choose('yes')} className="rounded-full bg-smoke px-4 py-2 text-xs font-semibold text-ink">Aceptar analítica</button><button type="button" onClick={()=>void withdraw()} className="rounded-full border border-white/30 px-4 py-2 text-xs font-semibold text-smoke">No aceptar / retirar</button></div></aside>}
+
     </main>
   );
 }
