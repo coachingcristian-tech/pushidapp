@@ -722,6 +722,7 @@ function AboutVideo() {
       muted
       loop
       playsInline
+      controls
       preload="metadata"
       aria-label="Video de Cristian Núñez"
     />
@@ -892,403 +893,112 @@ function TestimonialsModal({ isOpen, onClose }) {
   );
 }
 
+
+const pilotPains = [
+  ['Empiezo y abandono','Una estructura que puedas mantener incluso en una semana difícil.'],
+  ['No tengo tiempo','Entrenamiento y alimentación adaptados a tus horarios.'],
+  ['No veo resultados','Revisión de tu estrategia y ajustes según tu progreso.'],
+  ['Me falta energía','Organizamos tu descanso, alimentación y actividad.']
+];
+const portalDemo = [
+  ['Entrenamiento','Tu sesión de hoy','Entrenamiento individual','Registra series, repeticiones y cargas.'],
+  ['Nutrición','Tu alimentación','Comidas y alternativas','Consulta tu planificación y organiza tus decisiones.'],
+  ['Seguimiento','Tu evolución','Check-in y ajustes','Comparte tus avances y dificultades con tu coach.']
+];
 function App() {
-  const [isAboutOpen, setIsAboutOpen] = useState(false);
-  const [areTestimonialsOpen, setAreTestimonialsOpen] = useState(false);
-  const [isEbooksOpen, setIsEbooksOpen] = useState(false);
-
-  useEffect(() => {
-    const elements = Array.from(document.querySelectorAll('[data-section-reveal]'));
-    if (!elements.length) return undefined;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.22, rootMargin: '0px 0px -8% 0px' }
-    );
-
-    elements.forEach((element) => observer.observe(element));
-
-    return () => observer.disconnect();
-  }, []);
-
+  const [isAboutOpen,setIsAboutOpen]=useState(false);
+  const [areTestimonialsOpen,setAreTestimonialsOpen]=useState(false);
+  const [isEbooksOpen,setIsEbooksOpen]=useState(false);
+  const [pain,setPain]=useState(-1);
+  const [pillar,setPillar]=useState(0);
+  const [portal,setPortal]=useState(0);
+  const [consent,setConsent]=useState(false);
+  const [events,setEvents]=useState([]);
+  const [crm,setCrm]=useState(false);
+  const [stage,setStage]=useState('Nuevo');
+  const [note,setNote]=useState('');
+  const [follow,setFollow]=useState('');
+  const [contact,setContact]=useState('');
+  const [saved,setSaved]=useState(null);
+  const [current,setCurrent]=useState('inicio');
+  const log=(type,section)=>{if(consent)setEvents(old=>[...old,{type,section,time:new Date().toLocaleTimeString('es-CO')}].slice(-150));};
+  useEffect(()=>{
+    const seen=new Set();
+    const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
+      if(e.isIntersecting){setCurrent(e.target.id);if(consent&&!seen.has(e.target.id)){seen.add(e.target.id);setEvents(old=>[...old,{type:'Sección visible',section:e.target.id,time:new Date().toLocaleTimeString('es-CO')}].slice(-150));}}
+    }),{threshold:0,rootMargin:'-25% 0px -55% 0px'});
+    document.querySelectorAll('[data-pilot-section]').forEach(el=>observer.observe(el));
+    return ()=>observer.disconnect();
+  },[consent]);
+  const book=(label)=>log('Clic Calendly',label);
+  const Cta=({label='Agendar valoración',place='inicio'})=><a className="btn-primary !min-h-[52px] !px-7 !text-ink" href={SCHEDULE_CALL_URL} target="_blank" rel="noopener noreferrer" onClick={()=>book(place)}>{label}<span aria-hidden="true">↗</span></a>;
   return (
-    <main className="min-h-screen overflow-hidden bg-ink text-smoke">
-      <section className="relative isolate min-h-screen px-5 py-6 sm:px-8 lg:px-12">
-        <img
-          className="absolute inset-0 -z-20 h-full w-full object-cover object-[62%_50%]"
-          src={HERO_BANNER_IMAGE}
-          alt="Cristian Núñez"
-        />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(11,15,20,0.96)_0%,rgba(11,15,20,0.88)_34%,rgba(11,15,20,0.48)_58%,rgba(11,15,20,0.12)_100%)]" />
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_22%_16%,rgba(112,150,195,0.18),transparent_28rem)]" />
-        <div className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-ink to-transparent" />
-
-        <nav className="mx-auto flex max-w-7xl items-center justify-between gap-4 border-b border-white/10 pb-4 sm:gap-5 sm:pb-5">
-          <a href="#" className="group flex min-w-0 items-center gap-2 sm:gap-3 lg:gap-4">
-            <img
-              className="h-8 w-auto shrink-0 object-contain drop-shadow-[0_10px_22px_rgba(112,150,195,0.22)] transition duration-500 group-hover:scale-[1.03] sm:h-9 lg:h-12"
-              src={PROFILE_IMAGE}
-              alt="Logo Cristian Núñez"
-            />
-          </a>
-          <div className="hidden items-center gap-8 text-sm text-muted md:flex">
-            <a className="transition hover:text-smoke" href="#enfoque">
-              Enfoque
-            </a>
-            <a className="transition hover:text-smoke" href="#servicios">
-              Servicios
-            </a>
-            <a className="transition hover:text-smoke" href="#contacto">
-              Contacto
-            </a>
-          </div>
-          <a
-            className="rounded-full border border-accent/50 px-5 py-2 text-sm font-semibold text-smoke transition hover:bg-accent hover:text-ink"
-            href={SCHEDULE_CALL_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Agendar llamada
-          </a>
+    <main className="min-h-screen overflow-x-clip bg-ink text-smoke pb-24 md:pb-0">
+      <div className="bg-navy px-4 py-2 text-center text-[10px] tracking-wide text-muted">Vista piloto · no es la web publicada</div>
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-ink/95 backdrop-blur-lg">
+        <nav className="mx-auto flex h-[65px] max-w-7xl items-center justify-between gap-3 px-5 sm:px-8">
+          <a href="#inicio" aria-label="Inicio Cristian Núñez"><img src={PROFILE_IMAGE} alt="Cristian Núñez" className="h-8 w-auto max-w-[155px] object-contain sm:h-10 sm:max-w-[220px]"/></a>
+          <div className="hidden gap-8 text-sm text-muted md:flex"><a href="#resultados">Resultados</a><a href="#enfoque">Método</a><a href="#sobre-mi">Sobre mí</a></div>
+          <a href={SCHEDULE_CALL_URL} target="_blank" rel="noopener noreferrer" onClick={()=>book('cabecera')} className="rounded-full border border-accent/60 px-4 py-2 text-xs font-semibold sm:text-sm">Agendar ↗</a>
         </nav>
-
-        <div className="mx-auto grid max-w-7xl items-center gap-12 py-20 sm:py-28 lg:grid-cols-[0.94fr_1.06fr] lg:py-32">
-          <div>
-            <p className="mb-6 max-w-max rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold uppercase tracking-[0.28em] text-accent">
-              Rendimiento humano e identidad
-            </p>
-            <h1 className="max-w-5xl text-4xl font-semibold leading-[1.02] tracking-tight text-smoke sm:text-6xl lg:text-7xl">
-              Reconstruye tu cuerpo. Ordena tu vida. Sostén tus resultados.
-            </h1>
-            <p className="mt-7 max-w-3xl text-lg leading-8 text-muted sm:text-xl">
-              Acompaño a personas ocupadas a mejorar su físico, recuperar energía y construir hábitos que puedan
-              sostener cuando la vida se pone exigente.
-            </p>
-            <div className="mt-10 flex flex-col gap-4 sm:flex-row">
-              <a className="btn-rebuild" href={SCHEDULE_CALL_URL} target="_blank" rel="noopener noreferrer">
-                Aplicar al Método Rebuild
-              </a>
-            </div>
+      </header>
+      <section data-pilot-section id="inicio" className="relative isolate scroll-mt-20 overflow-hidden">
+        <div className="relative mx-auto grid max-w-7xl items-center md:min-h-[640px] md:grid-cols-[1.05fr_.95fr]">
+          <div className="relative z-10 px-5 pb-5 pt-9 sm:px-8 md:py-20 lg:px-12">
+            <p className="mb-5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[.19em] text-accent"><span className="h-1.5 w-1.5 rounded-full bg-accent"/> MÉTODO REBUILD · 12 SEMANAS</p>
+            <h1 className="max-w-[670px] text-[clamp(2.8rem,8vw,5.8rem)] font-semibold leading-[.99] tracking-[-.06em]">Deja de volver a empezar <span className="text-accent">cada lunes.</span></h1>
+            <p className="mt-5 max-w-[470px] text-[15px] leading-7 text-muted sm:text-lg">Pierde grasa, recupera energía y aprende a sostener tus resultados. Un plan para tu vida, con seguimiento real.</p>
+            <div className="mt-6 flex flex-wrap items-center gap-4"><Cta label="Agendar mi valoración"/><a href="#tu-situacion" className="text-sm font-medium text-muted underline underline-offset-4">¿Cómo funciona? ↓</a></div>
           </div>
-          <div className="hidden min-h-[460px] lg:block" aria-hidden="true" />
-        </div>
-      </section>
-
-      <section className="px-5 py-20 sm:px-8 lg:px-12" id="servicios">
-        <div className="mx-auto max-w-7xl">
-          <SectionHeader
-            label="Programas y Servicios"
-            title="Método Rebuild"
-            description="El servicio principal para ordenar cuerpo, hábitos e identidad con estructura y seguimiento real."
-          />
-          <div className="section-reveal overflow-hidden rounded-3xl border border-accent/25 bg-[linear-gradient(145deg,rgba(13,47,80,0.78),rgba(25,38,50,0.9)_45%,rgba(11,15,20,0.98))] p-7 shadow-premium sm:p-10 lg:p-12" data-section-reveal>
-            <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
-              <div>
-                <p className="mb-4 text-xs font-semibold uppercase tracking-[0.28em] text-accent">{rebuildService.eyebrow}</p>
-                <h2 className="text-4xl font-semibold leading-tight text-smoke sm:text-6xl">{rebuildService.modalTitle}</h2>
-                <p className="mt-6 max-w-3xl text-lg leading-8 text-muted">
-                  Método Rebuild está diseñado para personas que quieren dejar de improvisar y construir una estructura
-                  real para bajar grasa, recuperar energía y sostener resultados cuando la vida se pone exigente.
-                </p>
-                <p className="mt-5 max-w-2xl text-base font-semibold leading-7 text-smoke">
-                  Este método existe para personas que ya entendieron que necesitan estructura, no otro intento improvisado.
-                </p>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                {rebuildProgramStats.map((stat) => (
-                  <div className="rounded-2xl border border-white/10 bg-white/[0.055] px-4 py-4 shadow-[0_16px_44px_rgba(0,0,0,0.16)]" key={stat}>
-                    <p className="text-sm font-semibold leading-6 text-smoke">{stat}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="rebuild-pillar-flow mt-10 grid gap-5 lg:grid-cols-3">
-              {rebuildSteps.map((step, index) => (
-                <article
-                  className="rebuild-pillar-card group relative rounded-2xl border border-white/10 bg-white/[0.06] p-6 shadow-[0_18px_60px_rgba(0,0,0,0.18)] backdrop-blur transition duration-300 hover:-translate-y-1 hover:border-accent/40 hover:bg-white/[0.085]"
-                  key={step.title}
-                >
-                  <span className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-accent/25 bg-accent/10 text-accent transition duration-300 group-hover:border-accent/45 group-hover:bg-accent/15 group-hover:text-smoke">
-                    <RebuildIcon type={step.icon} />
-                  </span>
-                  <p className="text-xs font-semibold uppercase tracking-[0.24em] text-accent/80">Paso {index + 1}</p>
-                  <h3 className="mt-3 text-2xl font-semibold text-smoke">{step.title}</h3>
-                  <p className="mt-4 text-sm leading-7 text-muted">{step.shortText}</p>
-                </article>
-              ))}
-            </div>
-
-            <div className="mt-8 grid gap-5 lg:grid-cols-[0.85fr_1.15fr]">
-              <div className="rounded-2xl border border-accent/25 bg-accent/10 p-6 shadow-[0_22px_70px_rgba(0,0,0,0.2)]">
-                <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-accent/30 bg-white/[0.08] text-accent">
-                  <RebuildIcon type="portal" />
-                </div>
-                <p className="text-sm font-semibold uppercase tracking-[0.22em] text-accent">Portal Rebuild</p>
-                <p className="mt-4 text-base leading-8 text-smoke">
-                  Una plataforma completa para centralizar el proceso: recursos, clases, registros, check-ins,
-                  seguimiento, herramientas prácticas y organización del avance en un solo lugar.
-                </p>
-              </div>
-              <div className="flex items-center rounded-2xl border border-white/10 bg-white/[0.045] p-6 shadow-[0_22px_70px_rgba(0,0,0,0.16)]">
-                <p className="text-xl font-semibold leading-9 text-smoke">
-                  No estás recibiendo información suelta. Tienes un sistema organizado para avanzar.
-                </p>
-              </div>
-            </div>
+          <div className="relative mx-5 h-[250px] overflow-hidden rounded-[18px] bg-navy sm:mx-8 sm:h-[380px] md:absolute md:inset-y-0 md:right-0 md:mx-0 md:h-full md:w-[51%] md:rounded-none">
+            <img src={HERO_BANNER_IMAGE} alt="Cristian Núñez" className="h-full w-full object-cover object-[74%_50%]" fetchPriority="high"/>
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent md:bg-gradient-to-r md:from-ink md:via-ink/5 md:to-transparent"/>
+            <p className="absolute bottom-4 right-4 text-[10px] font-semibold tracking-widest text-smoke">CRISTIAN NÚÑEZ / REBUILD</p>
           </div>
         </div>
-      </section>
-
-      <section className="px-5 py-20 sm:px-8 lg:px-12">
-        <div className="mx-auto max-w-7xl">
-          <SectionHeader
-            label="Qué problema resuelve"
-            title="No necesitas más información suelta. Necesitas un sistema."
-            description="Método Rebuild está diseñado para personas que no necesitan más información suelta, sino una estructura que les permita sostener resultados en la vida real."
-          />
-          <div className="section-reveal problem-circuit relative mx-auto max-w-6xl rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_center,rgba(112,150,195,0.12),rgba(25,38,50,0.34)_42%,rgba(11,15,20,0.78))] p-6 shadow-premium sm:p-8 lg:min-h-[620px]" data-section-reveal>
-            <div className="problem-circuit-orbit hidden lg:block" aria-hidden="true" />
-            <div className="problem-circuit-core relative mx-auto flex min-h-[220px] max-w-md flex-col items-center justify-center rounded-3xl border border-accent/25 bg-ink/74 p-7 text-center shadow-[0_24px_80px_rgba(0,0,0,0.28)] backdrop-blur lg:absolute lg:left-1/2 lg:top-1/2 lg:min-h-[260px] lg:-translate-x-1/2 lg:-translate-y-1/2">
-              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-accent">El ciclo</p>
-              <h3 className="mt-4 text-2xl font-semibold leading-tight text-smoke sm:text-3xl">Improvisar, frustrarse y volver a empezar.</h3>
-              <p className="mt-4 text-sm leading-7 text-muted">
-                Rebuild corta el ciclo con estructura, seguimiento y reconstrucción real.
-              </p>
-            </div>
-            <div className="mt-7 grid gap-5 lg:mt-0 lg:block">
-              {rebuildProblems.map((problem, index) => (
-                <article
-                  className={`problem-node problem-node-${index + 1} group rounded-2xl border border-white/10 bg-white/[0.07] p-5 shadow-[0_18px_60px_rgba(0,0,0,0.22)] backdrop-blur transition duration-300 hover:-translate-y-1 hover:border-accent/35 hover:bg-white/[0.095] lg:absolute lg:w-[285px]`}
-                  key={problem.title}
-                >
-                  <span className="mb-4 inline-flex h-9 w-9 items-center justify-center rounded-full border border-accent/25 bg-accent/10 text-sm font-semibold text-accent">
-                    {index + 1}
-                  </span>
-                  <h3 className="text-xl font-semibold leading-7 text-smoke">{problem.title}</h3>
-                  <p className="mt-3 text-sm leading-7 text-muted">{problem.text}</p>
-                </article>
-              ))}
-            </div>
-          </div>
+        <div className="mx-auto mt-5 grid max-w-7xl grid-cols-3 divide-x divide-white/10 border-y border-white/10 px-5 py-5 text-center sm:px-8 md:mt-0">
+          {[['+2.000','Procesos acompañados'],['15×','Campeón'],['12','Semanas de trabajo']].map(([n,l])=><div key={l}><strong className="block text-2xl font-semibold tracking-tight sm:text-4xl">{n}</strong><span className="text-[10px] text-muted sm:text-xs">{l}</span></div>)}
         </div>
       </section>
-
-      <section className="px-5 py-20 sm:px-8 lg:px-12" id="enfoque">
-        <div className="mx-auto max-w-7xl">
-          <SectionHeader
-            label="Cómo funciona"
-            title="Tres pasos para reconstruir con orden."
-            description="Primero se estabiliza la base. Después se organiza la ejecución. Finalmente se construye una identidad capaz de sostener el proceso."
-          />
-          <div className="grid gap-5 md:grid-cols-3">
-            {rebuildSteps.map((step, index) => (
-              <article
-                className="group rounded-2xl border border-white/10 bg-white/[0.055] p-6 shadow-premium backdrop-blur transition duration-300 hover:-translate-y-1 hover:border-accent/35 hover:bg-[#eaf1f7] hover:shadow-[0_26px_80px_rgba(112,150,195,0.18)] active:-translate-y-0.5 sm:p-8"
-                key={step.title}
-              >
-                <div className="flex items-center gap-4">
-                  <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-accent/35 bg-accent/10 text-accent transition duration-300 group-hover:bg-[#0d2f50] group-hover:text-smoke">
-                    <RebuildIcon type={step.icon} />
-                  </span>
-                  <span className="text-sm font-semibold uppercase tracking-[0.22em] text-accent transition duration-300 group-hover:text-[#0d2f50]">
-                    Paso {index + 1}
-                  </span>
-                </div>
-                <h3 className="mt-5 text-2xl font-semibold text-smoke transition duration-300 group-hover:text-[#0d2f50]">{step.title}</h3>
-                <p className="mt-5 leading-7 text-muted transition duration-300 group-hover:text-[#34495c]">{step.text}</p>
-              </article>
-            ))}
-          </div>
+      <div className="sticky top-[65px] z-20 bg-ink/95 backdrop-blur border-b border-white/10">
+        <nav aria-label="Tu recorrido" className="mx-auto grid max-w-3xl grid-cols-3 text-center text-[11px] font-semibold sm:text-sm">
+          {[['tu-situacion','01','Identifícate'],['enfoque','02','Conoce REBUILD'],['contacto','03','Agenda']].map(([id,n,t])=><a key={id} href={'#'+id} className={'px-1 py-4 border-b-2 '+(current===id?'border-accent text-smoke':'border-transparent text-muted')}><span className="mr-1 text-accent">{n}</span>{t}</a>)}
+        </nav>
+      </div>
+      <section id="tu-situacion" data-pilot-section className="scroll-mt-36 mx-auto max-w-7xl px-5 py-12 sm:px-8 md:py-20">
+        <div className="mb-6"><p className="text-[11px] font-semibold tracking-widest text-accent">01 / TU SITUACIÓN</p><h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">¿Qué te está pasando?</h2><p className="mt-2 text-sm text-muted">Toca lo que más se parece a tu día a día.</p></div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-4">{pilotPains.map(([title],i)=><button type="button" key={title} aria-pressed={pain===i} onClick={()=>{setPain(i);log('Interacción','tu-situacion');}} className={'min-h-[112px] rounded-2xl border p-4 text-left transition sm:min-h-[150px] '+(pain===i?'border-accent bg-deep':'border-white/10 bg-navy hover:border-accent/60')}><span className="block text-xs text-accent">0{i+1} ↗</span><strong className="mt-6 block text-sm leading-snug sm:text-lg">{title}</strong></button>)}</div>
+        {pain>=0&&<div role="status" className="mt-3 rounded-xl border border-accent/30 bg-navy p-4"><p className="text-sm text-smoke">{pilotPains[pain][1]}</p><a className="mt-3 inline-flex text-sm font-semibold text-accent" href="#enfoque">Así funciona REBUILD →</a></div>}
+      </section>
+      <section id="resultados" data-pilot-section className="scroll-mt-36 border-y border-white/10 bg-[#111a22] px-5 py-12 sm:px-8 md:py-20">
+        <div className="mx-auto max-w-7xl"><div className="flex items-end justify-between gap-3"><div><p className="text-[11px] font-semibold tracking-widest text-accent">PERSONAS REALES</p><h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">No empiezas solo.</h2></div><button type="button" onClick={()=>{setAreTestimonialsOpen(true);log('Abrir galería','resultados');}} className="shrink-0 text-xs font-semibold text-accent underline underline-offset-4">Ver todos ↗</button></div>
+          <div className="mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-4 sm:grid sm:grid-cols-3 sm:gap-5">{featuredTestimonials.map(t=><article key={t.name} className="w-[79vw] max-w-[330px] shrink-0 snap-start overflow-hidden rounded-2xl border border-white/10 bg-ink sm:w-auto sm:max-w-none"><div className="aspect-[4/3] overflow-hidden bg-navy"><img src={t.image} alt={'Testimonio de '+t.name} loading="lazy" className="h-full w-full object-contain"/></div><div className="p-4"><p className="font-semibold">{t.name}</p><p className="mt-2 text-sm leading-6 text-muted">{t.summary}</p></div></article>)}</div>
+          <p className="text-xs text-muted">Experiencias individuales; los resultados varían.</p>
         </div>
       </section>
-
-      <section className="px-5 py-20 sm:px-8 lg:px-12">
-        <div className="mx-auto max-w-7xl">
-          <SectionHeader
-            label="Qué incluye"
-            title="Una estructura completa para dejar de improvisar."
-            description="No necesitas más información. Necesitas un sistema que te diga qué hacer, cuándo ajustar y cómo sostenerlo."
-          />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {rebuildIncludes.map((item) => (
-              <article className="group rounded-2xl border border-white/10 bg-white/[0.055] p-6 shadow-premium backdrop-blur transition duration-300 hover:-translate-y-1 hover:border-accent/35 hover:bg-white/[0.075]" key={item.title}>
-                <span className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-accent/25 bg-accent/10 text-accent transition duration-300 group-hover:border-accent/40 group-hover:bg-accent/15 group-hover:text-smoke">
-                  <RebuildIcon type={item.icon} />
-                </span>
-                <h3 className="text-xl font-semibold text-smoke">{item.title}</h3>
-                <p className="mt-4 text-sm leading-7 text-muted">{item.text}</p>
-              </article>
-            ))}
-          </div>
-          <div className="mt-6 rounded-3xl border border-accent/25 bg-[linear-gradient(135deg,rgba(112,150,195,0.14),rgba(13,47,80,0.28))] p-6 shadow-[0_24px_80px_rgba(0,0,0,0.2)]">
-            <p className="text-sm font-semibold uppercase tracking-[0.22em] text-accent">Portal Rebuild</p>
-            <p className="mt-3 max-w-4xl text-base leading-8 text-smoke">
-              Una plataforma completa para centralizar el proceso: recursos, clases, registros, check-ins, seguimiento,
-              herramientas prácticas y organización del avance en un solo lugar.
-            </p>
-            <p className="mt-4 max-w-4xl text-base font-semibold leading-8 text-smoke">
-              No estás recibiendo información suelta. Tienes un sistema organizado para avanzar.
-            </p>
-          </div>
-          <div className="mt-9 flex justify-center">
-            <a className="btn-rebuild" href={SCHEDULE_CALL_URL} target="_blank" rel="noopener noreferrer">
-              Aplicar al Método Rebuild
-            </a>
-          </div>
+      <section data-pilot-section id="enfoque" className="scroll-mt-36 mx-auto max-w-7xl px-5 py-12 sm:px-8 md:py-20">
+        <p className="text-[11px] font-semibold tracking-widest text-accent">02 / EL MÉTODO</p><h2 className="mt-3 max-w-3xl text-3xl font-semibold tracking-tight sm:text-5xl">No necesitas otra dieta. Necesitas un sistema.</h2>
+        <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">{rebuildSteps.map((s,i)=><button type="button" aria-pressed={pillar===i} onClick={()=>{setPillar(i);log('Explorar pilar','enfoque');}} key={s.title} className={'rounded-2xl border p-3 text-left sm:p-6 '+(pillar===i?'border-accent bg-deep':'border-white/10 bg-navy')}><span className="text-[11px] text-accent">0{i+1}</span><span className="mt-3 block text-xs font-semibold sm:text-xl">{['Regular','Reordenar','Reconstruir'][i]}</span></button>)}</div>
+        <article className="mt-3 flex gap-4 rounded-2xl border border-white/10 bg-navy p-5 sm:p-8"><span className="shrink-0 text-accent"><RebuildIcon type={rebuildSteps[pillar].icon}/></span><div><h3 className="text-xl font-semibold">{rebuildSteps[pillar].title}</h3><p className="mt-2 text-sm leading-6 text-muted">{rebuildSteps[pillar].shortText}</p><details className="mt-3 text-sm"><summary className="cursor-pointer text-accent">Conocer más</summary><p className="mt-2 leading-6 text-muted">{rebuildSteps[pillar].text}</p></details></div></article>
+        <a className="mt-5 inline-block text-sm font-semibold text-accent" href="#plataforma">Conoce lo que recibes →</a>
+      </section>
+      <section data-pilot-section id="plataforma" className="scroll-mt-36 bg-smoke px-5 py-12 text-ink sm:px-8 md:py-20">
+        <div className="mx-auto grid max-w-7xl items-center gap-7 md:grid-cols-2 md:gap-16">
+          <div><p className="text-[11px] font-semibold tracking-widest text-deep">TU PLAN. TU COACH. TU PROGRESO.</p><h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">No tienes que decidirlo todo por tu cuenta.</h2><p className="mt-3 max-w-md text-sm leading-6 text-[#46576a]">Entrenamiento, nutrición y seguimiento en un solo lugar.</p><details className="mt-5 rounded-xl border border-[#d2d9e0] p-4"><summary className="cursor-pointer text-sm font-semibold">Ver todo lo que incluye</summary><div className="mt-3 space-y-3">{rebuildIncludes.map(t=><p key={t.title} className="text-sm"><strong>{t.title}.</strong> {t.text}</p>)}</div></details></div>
+          <div className="rounded-[24px] bg-white p-4 shadow-xl sm:p-6"><div className="flex items-center justify-between"><strong className="tracking-widest text-deep">REBUILD</strong><span className="rounded-full bg-[#e9eef4] px-3 py-1 text-[10px] text-deep">Demo ilustrativa</span></div><div className="mt-5 grid grid-cols-3 gap-1 rounded-xl bg-[#e9eef4] p-1">{portalDemo.map((x,i)=><button type="button" key={x[0]} aria-pressed={portal===i} onClick={()=>{setPortal(i);log('Demo portal','plataforma');}} className={'rounded-lg px-1 py-2 text-[11px] font-semibold sm:text-sm '+(portal===i?'bg-white text-deep shadow':'text-[#46576a]')}>{x[0]}</button>)}</div><p className="mt-6 text-xs text-[#46576a]">TU PROCESO</p><h3 className="mt-2 text-2xl font-semibold">{portalDemo[portal][1]}</h3><div className="mt-4 rounded-xl bg-[#192632] p-5 text-white"><strong>{portalDemo[portal][2]}</strong><p className="mt-2 text-sm leading-6 text-[#b8c0cc]">{portalDemo[portal][3]}</p></div><p className="mt-4 text-xs text-[#46576a]">Visual conceptual · no contiene datos de alumnos.</p></div>
         </div>
       </section>
-
-      <section className="px-5 py-20 sm:px-8 lg:px-12">
-        <div className="mx-auto max-w-7xl">
-          <SectionHeader
-            label="Resultados reales"
-            title="Historias Reales"
-            description="Evidencia cercana del proceso: seguimiento, ajustes, constancia y cambios sostenidos."
-          />
-          <div className="testimonials-marquee-viewport -mx-5 overflow-x-auto px-5 pb-4 sm:mx-0 sm:px-0">
-            <div className="testimonials-marquee flex w-max gap-5">
-              {[...featuredTestimonials, { type: 'more' }, ...featuredTestimonials, { type: 'more' }].map((item, index) =>
-                item.type === 'more' ? (
-                  <MoreTestimonialsCard
-                    className="min-h-[620px] w-[82vw] max-w-[360px] shrink-0 snap-center sm:w-[330px] lg:w-[350px]"
-                    key={`more-${index}`}
-                    onClick={() => setAreTestimonialsOpen(true)}
-                  />
-                ) : (
-                  <TestimonialCard
-                    className="w-[82vw] max-w-[360px] shrink-0 snap-center sm:w-[330px] lg:w-[350px]"
-                    testimonial={item}
-                    priority={index < 3}
-                    key={`${item.image}-${index}`}
-                  />
-                )
-              )}
-            </div>
-          </div>
-        </div>
+      <section data-pilot-section id="sobre-mi" className="scroll-mt-36 mx-auto grid max-w-7xl items-center gap-7 px-5 py-12 sm:px-8 md:grid-cols-[.8fr_1.2fr] md:gap-14 md:py-20">
+        <div className="mx-auto w-full max-w-[420px] overflow-hidden rounded-2xl border border-white/10 bg-navy"><AboutVideo /></div>
+        <div><p className="text-[11px] font-semibold tracking-widest text-accent">SOBRE MÍ</p><h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">También tuve que volver a empezar.</h2><p className="mt-4 text-sm leading-7 text-muted sm:text-base">Soy Cristian Núñez. He acompañado más de 2.000 procesos y he sido 15 veces campeón de fisicoculturismo. Un accidente grave cambió mi forma de entender la salud y el acompañamiento.</p><button type="button" onClick={()=>{setIsAboutOpen(true);log('Leer historia','sobre-mi');}} className="btn-secondary mt-5">Conoce mi historia ↗</button></div>
       </section>
-
-      <section className="px-5 py-20 sm:px-8 lg:px-12">
-        <div className="mx-auto grid max-w-6xl gap-9 rounded-3xl border border-white/10 bg-navy/55 p-7 shadow-premium sm:p-10 lg:grid-cols-[0.85fr_1.15fr] lg:p-14">
-          <figure className="section-reveal overflow-hidden rounded-3xl border border-white/10 bg-ink shadow-premium" data-section-reveal>
-            <AboutVideo />
-          </figure>
-
-          <div className="section-reveal flex flex-col justify-center" data-section-reveal>
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.32em] text-accent">Sobre mí</p>
-            <h2 className="text-3xl font-semibold leading-tight text-smoke sm:text-5xl">Sobre mí</h2>
-            <p className="mt-6 max-w-2xl text-base leading-8 text-muted sm:text-lg">
-              Soy Cristian Núñez. He acompañado más de 2.000 procesos de transformación y he sido 15 veces campeón en fisicoculturismo. Pero mi autoridad no viene solo de los logros: también viene de haber tenido que reconstruirme desde cero.
-            </p>
-            <button className="btn-primary mt-8 w-fit" type="button" onClick={() => setIsAboutOpen(true)}>
-              Leer mi historia completa
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <section className="px-5 py-20 sm:px-8 lg:px-12">
-        <div className="section-reveal mx-auto max-w-5xl rounded-3xl border border-white/10 bg-white/[0.045] p-7 shadow-premium backdrop-blur sm:p-10 lg:p-12" data-section-reveal>
-          <p className="mb-4 text-xs font-semibold uppercase tracking-[0.32em] text-accent">Trayectoria</p>
-          <h2 className="mb-7 text-3xl font-semibold leading-tight text-smoke sm:text-5xl">Experiencia que sostiene el método</h2>
-          <div className="space-y-5 text-base leading-8 text-muted sm:text-lg">
-            <p>
-              Soy Cristian Núñez. He acompañado más de 2.000 procesos de transformación física y personal. También he
-              construido experiencia como atleta, formador y mentor en espacios de educación profesional.
-            </p>
-            <p>
-              He realizado conferencias en la Escuela Nacional del Deporte, capacitaciones para Nutramerican Pharma y
-              formación para entrenadores personales en Bodytech.
-            </p>
-            <p>
-              En 2024 tuve un accidente grave que me obligó a reconstruirme desde cero: cuerpo, autonomía, hábitos y
-              criterio. Esa experiencia cambió mi forma de acompañar. Hoy no trabajo desde promesas rápidas. Trabajo
-              desde estructura, seguimiento y reconstrucción real.
-            </p>
-            <p className="font-semibold text-smoke">
-              La reconstrucción no es teoría para mí. Es experiencia vivida.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="px-5 py-20 sm:px-8 lg:px-12">
-        <div className="mx-auto max-w-5xl">
-          <SectionHeader
-            label="Preguntas frecuentes"
-            title="Lo que necesitas saber antes de aplicar."
-          />
-          <div className="grid gap-4">
-            {faqItems.map((item) => (
-              <details className="group rounded-2xl border border-white/10 bg-white/[0.055] p-5 shadow-premium backdrop-blur transition duration-300 open:border-accent/35 open:bg-white/[0.075]" key={item.question}>
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-5 text-left text-lg font-semibold text-smoke">
-                  {item.question}
-                  <span className="text-2xl font-light text-accent transition duration-300 group-open:rotate-45">+</span>
-                </summary>
-                <p className="mt-4 max-w-4xl text-sm leading-7 text-muted">{item.answer}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="px-5 py-20 sm:px-8 lg:px-12" id="contacto">
-        <div className="section-reveal mx-auto max-w-4xl rounded-3xl border border-accent/30 bg-[linear-gradient(135deg,rgba(13,47,80,0.9),rgba(25,38,50,0.92))] p-7 text-center shadow-premium sm:p-12" data-section-reveal>
-          <p className="mb-4 text-xs font-semibold uppercase tracking-[0.32em] text-accent">Aplicación</p>
-          <h2 className="text-3xl font-semibold text-smoke sm:text-5xl">Empieza con una estructura que puedas sostener.</h2>
-          <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-muted">
-            Agenda un diagnóstico privado para revisar tu punto de partida y ver si Método Rebuild encaja con lo que necesitas construir.
-          </p>
-          <a className="btn-rebuild mt-9" href={SCHEDULE_CALL_URL} target="_blank" rel="noopener noreferrer">
-            Aplicar al Método Rebuild
-          </a>
-        </div>
-      </section>
-
-      <section className="px-5 pb-20 pt-8 sm:px-8 lg:px-12">
-        <div className="mx-auto max-w-4xl rounded-3xl border border-white/10 bg-white/[0.035] p-6 shadow-[0_18px_60px_rgba(0,0,0,0.16)] backdrop-blur sm:p-8">
-          <div className="flex flex-col gap-6">
-            <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.28em] text-accent">Otros recursos</p>
-              <h2 className="text-xl font-semibold text-smoke">Otros recursos</h2>
-              <p className="max-w-2xl text-sm leading-7 text-muted">
-                E-books, guías y recursos prácticos para empezar con herramientas puntuales.
-              </p>
-            </div>
-            <button
-              className="group flex w-full items-center justify-between gap-5 rounded-2xl border border-white/10 bg-white/[0.045] p-5 text-left transition duration-300 hover:-translate-y-1 hover:border-accent/25 hover:bg-white/[0.065] sm:p-6"
-              type="button"
-              onClick={() => setIsEbooksOpen(true)}
-              aria-label="Abrir e-books y recursos digitales"
-            >
-              <span>
-                <span className="block text-lg font-semibold text-smoke">E-books y recursos digitales</span>
-                <span className="mt-2 block max-w-2xl text-sm leading-7 text-muted">
-                  Herramientas prácticas para alimentación, entrenamiento, hábitos y seguimiento.
-                </span>
-              </span>
-              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/12 bg-white/[0.06] text-3xl font-light leading-none text-accent/80 transition duration-300 group-hover:border-accent/35 group-hover:text-accent">
-                +
-              </span>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <EbooksModal isOpen={isEbooksOpen} onClose={() => setIsEbooksOpen(false)} />
-      <AboutStoryModal isOpen={isAboutOpen} onClose={() => setIsAboutOpen(false)} />
-      <TestimonialsModal isOpen={areTestimonialsOpen} onClose={() => setAreTestimonialsOpen(false)} />
+      <section data-pilot-section id="faq" className="scroll-mt-36 mx-auto max-w-4xl border-t border-white/10 px-5 py-12 sm:px-8"><p className="text-[11px] font-semibold tracking-widest text-accent">ANTES DE EMPEZAR</p><h2 className="mt-3 text-3xl font-semibold">Resuelve tus dudas.</h2><div className="mt-5">{faqItems.map(t=><details key={t.question} onToggle={e=>{if(e.currentTarget.open)log('Abrir pregunta','faq');}} className="border-b border-white/10 py-4"><summary className="cursor-pointer text-sm font-semibold">{t.question}</summary><p className="mt-3 text-sm leading-7 text-muted">{t.answer}</p></details>)}</div></section>
+      <section data-pilot-section id="contacto" className="scroll-mt-36 px-5 py-12 sm:px-8"><div className="mx-auto max-w-5xl rounded-[24px] border border-accent/30 bg-deep p-6 sm:p-12"><p className="text-[11px] font-semibold tracking-widest text-accent">03 / HABLEMOS DE TU CASO</p><h2 className="mt-3 max-w-2xl text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">No tienes que esperar al próximo lunes.</h2><p className="mt-4 max-w-md text-sm leading-7 text-muted">En la sesión revisamos tus objetivos, cómo trabajamos y si REBUILD encaja contigo.</p><div className="mt-6"><Cta label="Ver horarios disponibles" place="contacto"/></div><p className="mt-3 text-xs text-muted">Sin obligación de contratar.</p></div></section>
+      <footer id="recursos" data-pilot-section className="border-t border-white/10 px-5 py-10 sm:px-8"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-5"><div><img src={PROFILE_IMAGE} alt="Cristian Núñez" className="h-8 w-auto max-w-[155px] object-contain"/><p className="mt-3 text-xs text-muted">Método REBUILD · Cristian Núñez</p></div><div className="flex flex-wrap items-center gap-4 text-xs text-muted"><button type="button" onClick={()=>setIsEbooksOpen(true)}>E-books y recursos ↗</button><a href={whatsappUrl} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a><a href="https://metodorebuild.com/" target="_blank" rel="noopener noreferrer">Portal alumnos ↗</a><button type="button" onClick={()=>setCrm(true)} className="text-accent">CRM · piloto</button></div></div></footer>
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-ink/95 px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur md:hidden"><a className="btn-primary w-full" href={SCHEDULE_CALL_URL} target="_blank" rel="noopener noreferrer" onClick={()=>book('móvil fijo')}>Agendar valoración ↗</a></div>
+      <EbooksModal isOpen={isEbooksOpen} onClose={()=>setIsEbooksOpen(false)}/><AboutStoryModal isOpen={isAboutOpen} onClose={()=>setIsAboutOpen(false)}/><TestimonialsModal isOpen={areTestimonialsOpen} onClose={()=>setAreTestimonialsOpen(false)}/>
+      {crm&&<div role="dialog" aria-modal="true" aria-label="CRM piloto" className="fixed inset-0 z-[100] overflow-y-auto bg-ink/95 p-4 backdrop-blur"><div className="mx-auto max-w-3xl rounded-2xl border border-white/10 bg-navy p-5 sm:p-8"><div className="flex justify-between gap-4"><div><p className="text-xs text-accent">CRM COMERCIAL / PILOTO</p><h2 className="mt-2 text-2xl font-semibold">Tu recorrido y seguimiento</h2></div><button type="button" onClick={()=>setCrm(false)} aria-label="Cerrar CRM" className="h-10 w-10 rounded-full border border-white/20">×</button></div><p className="mt-3 text-sm text-muted">Solo demostración local, sin envío de datos ni seguimiento de visitantes reales. No introduzcas datos personales.</p><div className="mt-5 flex flex-wrap gap-2"><button type="button" className="btn-primary" onClick={()=>{setConsent(!consent);if(consent)setEvents([]);}}>{consent?'Desactivar y borrar registro':'Activar registro local'}</button><button type="button" className="btn-secondary" onClick={()=>setCrm(false)}>Volver a navegar</button></div><h3 className="mt-7 font-semibold">Eventos de navegación ({events.length})</h3><div className="mt-3 max-h-52 overflow-auto rounded-xl border border-white/10">{events.length?events.map((e,i)=><div key={i} className="flex justify-between gap-3 border-b border-white/10 p-3 text-xs"><span>{e.type} · {e.section}</span><span className="text-muted">{e.time}</span></div>):<p className="p-4 text-sm text-muted">Activa el registro y navega para ver las secciones.</p>}</div><h3 className="mt-7 font-semibold">Oportunidad de ejemplo</h3><div className="mt-4 grid gap-3"><label className="text-sm">Alias ficticio<input value={contact} onChange={e=>setContact(e.target.value)} placeholder="Contacto demo" className="mt-1 w-full rounded-lg border border-white/20 bg-ink p-3"/></label><label className="text-sm">Etapa<select value={stage} onChange={e=>setStage(e.target.value)} className="mt-1 w-full rounded-lg border border-white/20 bg-ink p-3">{['Nuevo','Contactado','Llamada agendada','Llamada realizada','Propuesta enviada','Ganado','Perdido','Seguimiento'].map(s=><option key={s}>{s}</option>)}</select></label><label className="text-sm">Próxima acción<input type="date" value={follow} onChange={e=>setFollow(e.target.value)} className="mt-1 w-full rounded-lg border border-white/20 bg-ink p-3"/></label><label className="text-sm">Nota ficticia<textarea value={note} onChange={e=>setNote(e.target.value)} className="mt-1 w-full rounded-lg border border-white/20 bg-ink p-3"/></label><button type="button" className="btn-primary" onClick={()=>setSaved({contact:contact||'Contacto demo',stage,follow,note,events:[...events]})}>Guardar ficha de prueba</button>{saved&&<p role="status" className="text-sm text-accent">Ficha local guardada: {saved.contact} · {saved.stage}</p>}</div></div></div>}
     </main>
   );
 }
-
 export default App;
