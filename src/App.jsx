@@ -6,29 +6,7 @@ const SCHEDULE_CALL_URL = 'https://calendly.com/coachingcristian/diagnostico';
 const WHATSAPP_MESSAGE = 'Hola Cristian, quiero información sobre tus programas de coaching.';
 const PROFILE_IMAGE = '/brand/cristian-nunez-logo.png';
 const HERO_BANNER_IMAGE = '/cristian-nunez-hero-banner.png';
-const DIGITAL_RESOURCES_URL = 'https://cristiannunez.myshopify.com/collections/all';
 const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
-
-const shopifyResourceLinks = {
-  comeMuevete: DIGITAL_RESOURCES_URL,
-  comoComer: DIGITAL_RESOURCES_URL,
-  musculacion: DIGITAL_RESOURCES_URL,
-  vientrePlano: DIGITAL_RESOURCES_URL,
-  suplementacion: DIGITAL_RESOURCES_URL,
-  masAllaDelMiedo: DIGITAL_RESOURCES_URL,
-};
-
-const shopifyGuideLinks = {
-  guiaViaje: DIGITAL_RESOURCES_URL,
-  guiaEntrenamiento: DIGITAL_RESOURCES_URL,
-  guiaMealPrep: DIGITAL_RESOURCES_URL,
-  guiaSueno: DIGITAL_RESOURCES_URL,
-  guiaRespiracion: DIGITAL_RESOURCES_URL,
-  guiaSueloPelvico: DIGITAL_RESOURCES_URL,
-  guiaDeficit90Dias: DIGITAL_RESOURCES_URL,
-  guiaPreparacionAlimentos: DIGITAL_RESOURCES_URL,
-  planEstrenimiento: DIGITAL_RESOURCES_URL,
-};
 
 const rebuildProgramStats = [
   '+2.000 procesos acompañados',
@@ -159,87 +137,6 @@ const faqItems = [
   },
 ];
 
-const ebookResources = [
-  {
-    title: 'Come. Muévete. Y Ya.',
-    description: 'Una guía simple para bajar de peso sin volverlo una odisea.',
-    url: shopifyResourceLinks.comeMuevete,
-  },
-  {
-    title: '¿Cómo comer? Alimentación a mi medida',
-    description: 'Estructura práctica para entender porciones, comidas y decisiones diarias.',
-    url: shopifyResourceLinks.comoComer,
-  },
-  {
-    title: 'Musculación sin tonterías',
-    description: 'Entrenamiento explicado sin humo para construir músculo con criterio.',
-    url: shopifyResourceLinks.musculacion,
-  },
-  {
-    title: 'Vientre Plano, Mente Clara',
-    description: 'Hábitos digestivos, alimentación y pasos concretos para reducir inflamación.',
-    url: shopifyResourceLinks.vientrePlano,
-  },
-  {
-    title: 'Guía de suplementación',
-    description: 'Una guía para entender qué suplementos tienen sentido y cuáles no.',
-    url: shopifyResourceLinks.suplementacion,
-  },
-  {
-    title: 'Más allá del miedo',
-    description: 'Identidad, ego, comparación y dirección personal para avanzar con más claridad.',
-    url: shopifyResourceLinks.masAllaDelMiedo,
-  },
-];
-
-const guideResources = [
-  {
-    title: 'Guía de Viaje: Cumpliendo Mi Objetivo',
-    description: 'Estrategias simples para viajar sin abandonar tu alimentación, entrenamiento ni objetivo físico.',
-    url: shopifyGuideLinks.guiaViaje,
-  },
-  {
-    title: 'Guía de Entrenamiento: Aprende Conmigo',
-    description: 'Base práctica para entender ejercicios, técnica, progresión y entrenamiento con más criterio.',
-    url: shopifyGuideLinks.guiaEntrenamiento,
-  },
-  {
-    title: 'Guía Básica Meal Prep',
-    description: 'Organización básica de comidas para ahorrar tiempo, comer mejor y reducir improvisación.',
-    url: shopifyGuideLinks.guiaMealPrep,
-  },
-  {
-    title: 'Guía de Sueño',
-    description: 'Herramientas concretas para mejorar descanso, recuperación, energía y adherencia al proceso.',
-    url: shopifyGuideLinks.guiaSueno,
-  },
-  {
-    title: 'Guía de Respiración',
-    description: 'Ejercicios prácticos para regular estrés, mejorar control corporal y conectar con tu recuperación.',
-    url: shopifyGuideLinks.guiaRespiracion,
-  },
-  {
-    title: 'Guía Suelo Pélvico para Hombres',
-    description: 'Trabajo específico para fuerza, control, estabilidad y función del suelo pélvico masculino.',
-    url: shopifyGuideLinks.guiaSueloPelvico,
-  },
-  {
-    title: '¿Qué Pasará en los Próximos 90 Días de Iniciar un Déficit?',
-    description: 'Una guía clara para entender cambios físicos, adaptaciones y expectativas reales durante el déficit.',
-    url: shopifyGuideLinks.guiaDeficit90Dias,
-  },
-  {
-    title: 'Guía de Preparación de Alimentos',
-    description: 'Métodos simples para preparar alimentos de forma práctica, segura y sostenible.',
-    url: shopifyGuideLinks.guiaPreparacionAlimentos,
-  },
-  {
-    title: 'Plan de Acción – Estreñimiento',
-    description: 'Pasos concretos para mejorar tránsito intestinal, digestión y hábitos que afectan la regularidad.',
-    url: shopifyGuideLinks.planEstrenimiento,
-  },
-];
-
 const testimonials = [
   {
     name: 'Sebastian',
@@ -319,7 +216,7 @@ const moreTestimonials = testimonials.slice(3);
 const aboutPhotos = [
   {
     src: '/about/01-escenario-classic.webp',
-    label: '15x campeón',
+    label: 'En competencia',
     alt: 'Cristian Núñez compitiendo en escenario de fisicoculturismo',
   },
   {
@@ -459,146 +356,6 @@ function RebuildIcon({ type, className = '' }) {
   }
 
   return <RebuildIcon type="portal" className={className} />;
-}
-
-function EbooksModal({ isOpen, onClose }) {
-  const [view, setView] = useState('ebooks');
-
-  useEffect(() => {
-    if (!isOpen) return undefined;
-
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') onClose();
-    };
-
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = '';
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose]);
-
-  useEffect(() => {
-    if (isOpen) setView('ebooks');
-  }, [isOpen]);
-
-  if (!isOpen) return null;
-
-  const isGuidesView = view === 'guides';
-
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/82 px-4 py-4 backdrop-blur-md sm:items-center sm:px-6"
-      onClick={onClose}
-      role="presentation"
-    >
-      <article
-        className="relative max-h-[92vh] w-full max-w-6xl overflow-hidden rounded-3xl border border-white/12 bg-[linear-gradient(145deg,rgba(11,15,20,0.96),rgba(25,38,50,0.94)_52%,rgba(13,47,80,0.9))] p-5 shadow-premium sm:p-8"
-        onClick={(event) => event.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="ebooks-modal-title"
-      >
-        <div className="pointer-events-none absolute -left-20 top-12 h-64 w-64 rounded-full bg-accent/16 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 right-10 h-72 w-72 rounded-full bg-white/8 blur-3xl" />
-        <div className="relative flex items-start justify-between gap-5">
-          <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.28em] text-accent">Recursos digitales</p>
-            <h3 id="ebooks-modal-title" className="text-3xl font-semibold leading-tight text-smoke sm:text-5xl">
-              {isGuidesView ? 'Más guías' : 'E-books y recursos digitales'}
-            </h3>
-            <p className="mt-4 text-base leading-7 text-muted sm:text-lg">
-              {isGuidesView
-                ? 'Material práctico para seguir avanzando con estructura.'
-                : 'Recursos prácticos para comer mejor, entrenar con más criterio y ordenar tus hábitos.'}
-            </p>
-          </div>
-          <button
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-2xl leading-none text-smoke transition duration-300 hover:border-accent/50 hover:bg-white/15"
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar recursos digitales"
-          >
-            ×
-          </button>
-        </div>
-
-        <div className="relative mt-8 max-h-[calc(92vh-12rem)] overflow-y-auto pr-1">
-          {isGuidesView ? (
-            <div className="space-y-5">
-              <button
-                className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/12 bg-white/[0.06] px-5 py-2 text-sm font-semibold text-smoke transition duration-300 hover:-translate-y-0.5 hover:border-accent/35 hover:bg-white/[0.09]"
-                type="button"
-                onClick={() => setView('ebooks')}
-              >
-                Volver a e-books
-              </button>
-
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {guideResources.map((guide) => (
-                  <article
-                    className="group flex min-h-[210px] flex-col rounded-2xl border border-white/10 bg-white/[0.05] p-5 shadow-[0_18px_55px_rgba(0,0,0,0.2)] backdrop-blur transition duration-300 hover:-translate-y-1 hover:border-accent/30 hover:bg-white/[0.07]"
-                    key={guide.title}
-                  >
-                    <h4 className="text-lg font-semibold leading-tight text-smoke">{guide.title}</h4>
-                    <p className="mt-4 flex-1 text-sm leading-7 text-muted">{guide.description}</p>
-                    <a
-                      className="mt-5 inline-flex min-h-10 items-center justify-center rounded-full border border-white/12 bg-white/[0.08] px-4 py-2 text-sm font-semibold text-smoke transition duration-300 hover:-translate-y-0.5 hover:bg-smoke hover:text-ink"
-                      href={guide.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Ver en tienda
-                    </a>
-                  </article>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-5">
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {ebookResources.map((resource) => (
-                  <article
-                    className="group flex min-h-[230px] flex-col rounded-2xl border border-white/10 bg-white/[0.055] p-5 shadow-[0_22px_70px_rgba(0,0,0,0.22)] backdrop-blur transition duration-300 hover:-translate-y-1 hover:border-accent/35 hover:bg-white/[0.075]"
-                    key={resource.title}
-                  >
-                    <h4 className="text-xl font-semibold leading-tight text-smoke">{resource.title}</h4>
-                    <p className="mt-4 flex-1 text-sm leading-7 text-muted">{resource.description}</p>
-                    <a
-                      className="mt-6 inline-flex min-h-11 items-center justify-center rounded-full border border-white/12 bg-smoke px-5 py-2 text-sm font-semibold text-ink transition duration-300 hover:-translate-y-0.5 hover:bg-accent"
-                      href={resource.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Ver en tienda
-                    </a>
-                  </article>
-                ))}
-              </div>
-
-              <button
-                className="group flex w-full items-center justify-between gap-5 rounded-2xl border border-white/10 bg-white/[0.035] p-5 text-left shadow-[0_18px_55px_rgba(0,0,0,0.16)] backdrop-blur transition duration-300 hover:-translate-y-1 hover:border-accent/25 hover:bg-white/[0.055]"
-                type="button"
-                onClick={() => setView('guides')}
-              >
-                <span>
-                  <span className="block text-lg font-semibold text-smoke">Más guías</span>
-                  <span className="mt-2 block text-sm leading-7 text-muted">
-                    Otros recursos prácticos de nutrición, entrenamiento, hábitos, recetas y seguimiento.
-                  </span>
-                </span>
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-2xl font-light leading-none text-accent/75 transition duration-300 group-hover:border-accent/30 group-hover:text-accent">
-                  +
-                </span>
-              </button>
-            </div>
-          )}
-        </div>
-      </article>
-    </div>
-  );
 }
 
 function AboutCarousel() {
@@ -770,7 +527,7 @@ function AboutStoryModal({ isOpen, onClose }) {
               </h3>
               <div className="mt-7 space-y-5 text-base leading-8 text-muted">
                 <p>
-                  Soy Cristian Núñez, mentor en rendimiento humano y transformación de identidad. Durante años construí mi autoridad desde la disciplina, el entrenamiento y la competencia. He acompañado más de 2.000 procesos de transformación física y personal, y también he sido 15 veces campeón en categorías como Fitness Model, Classic Bodybuilding y Men’s Physique.
+                  Soy Cristian Núñez, mentor en rendimiento humano y transformación de identidad. Durante años construí mi autoridad desde la disciplina, el entrenamiento y la competencia. He acompañado más de 2.000 procesos de transformación física y personal.
                 </p>
                 <p>Pero mi historia no se sostiene solo en medallas.</p>
                 <p>
@@ -909,7 +666,6 @@ const portalDemo = [
 function App() {
   const [isAboutOpen,setIsAboutOpen]=useState(false);
   const [areTestimonialsOpen,setAreTestimonialsOpen]=useState(false);
-  const [isEbooksOpen,setIsEbooksOpen]=useState(false);
   const [pain,setPain]=useState(-1);
   const [pillar,setPillar]=useState(0);
   const [portal,setPortal]=useState(0);
@@ -941,8 +697,8 @@ function App() {
             <p className="absolute bottom-4 right-4 text-[10px] font-semibold tracking-widest text-smoke">CRISTIAN NÚÑEZ / REBUILD</p>
           </div>
         </div>
-        <div className="mx-auto mt-5 grid max-w-7xl grid-cols-3 divide-x divide-white/10 border-y border-white/10 px-5 py-5 text-center sm:px-8 md:mt-0">
-          {[['+2.000','Procesos acompañados'],['15×','Campeón'],['12','Semanas de trabajo']].map(([n,l])=><div key={l}><strong className="block text-2xl font-semibold tracking-tight sm:text-4xl">{n}</strong><span className="text-[10px] text-muted sm:text-xs">{l}</span></div>)}
+        <div className="mx-auto mt-5 grid max-w-7xl grid-cols-2 divide-x divide-white/10 border-y border-white/10 px-5 py-5 text-center sm:px-8 md:mt-0">
+          {[['+2.000','Procesos acompañados'],['12','Semanas de acompañamiento']].map(([n,l])=><div key={l}><strong className="block text-2xl font-semibold tracking-tight sm:text-4xl">{n}</strong><span className="text-[10px] text-muted sm:text-xs">{l}</span></div>)}
         </div>
       </section>
       <div className="sticky top-[65px] z-20 bg-ink/95 backdrop-blur border-b border-white/10">
@@ -975,13 +731,13 @@ function App() {
       </section>
       <section data-pilot-section id="sobre-mi" className="scroll-mt-36 mx-auto grid max-w-7xl items-center gap-7 px-5 py-12 sm:px-8 md:grid-cols-[.8fr_1.2fr] md:gap-14 md:py-20">
         <div className="mx-auto w-full max-w-[420px] overflow-hidden rounded-2xl border border-white/10 bg-navy"><AboutVideo /></div>
-        <div><p className="text-[11px] font-semibold tracking-widest text-accent">SOBRE MÍ</p><h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">También tuve que volver a empezar.</h2><p className="mt-4 text-sm leading-7 text-muted sm:text-base">Soy Cristian Núñez. He acompañado más de 2.000 procesos y he sido 15 veces campeón de fisicoculturismo. Un accidente grave cambió mi forma de entender la salud y el acompañamiento.</p><button type="button" onClick={()=>{setIsAboutOpen(true);log('Leer historia','sobre-mi');}} className="btn-secondary mt-5">Conoce mi historia ↗</button></div>
+        <div><p className="text-[11px] font-semibold tracking-widest text-accent">SOBRE MÍ</p><h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">También tuve que volver a empezar.</h2><p className="mt-4 text-sm leading-7 text-muted sm:text-base">Soy Cristian Núñez. Después de un accidente grave, tuve que reconstruir mi propia rutina. Hoy acompaño a personas que quieren recuperar estructura y sostener sus resultados.</p><button type="button" onClick={()=>{setIsAboutOpen(true);log('Leer historia','sobre-mi');}} className="btn-secondary mt-5">Conoce mi historia ↗</button></div>
       </section>
       <section data-pilot-section id="faq" className="scroll-mt-36 mx-auto max-w-4xl border-t border-white/10 px-5 py-12 sm:px-8"><p className="text-[11px] font-semibold tracking-widest text-accent">ANTES DE EMPEZAR</p><h2 className="mt-3 text-3xl font-semibold">Resuelve tus dudas.</h2><div className="mt-5">{faqItems.map(t=><details key={t.question} onToggle={e=>{if(e.currentTarget.open)log('Abrir pregunta','faq');}} className="border-b border-white/10 py-4"><summary className="cursor-pointer text-sm font-semibold">{t.question}</summary><p className="mt-3 text-sm leading-7 text-muted">{t.answer}</p></details>)}</div></section>
       <section data-pilot-section id="contacto" className="scroll-mt-36 px-5 py-12 sm:px-8"><div className="mx-auto max-w-5xl rounded-[24px] border border-accent/30 bg-deep p-6 sm:p-12"><p className="text-[11px] font-semibold tracking-widest text-accent">03 / HABLEMOS DE TU CASO</p><h2 className="mt-3 max-w-2xl text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">No tienes que esperar al próximo lunes.</h2><p className="mt-4 max-w-md text-sm leading-7 text-muted">En la sesión revisamos tus objetivos, cómo trabajamos y si REBUILD encaja contigo.</p><div className="mt-6"><Cta label="Ver horarios disponibles" place="contacto"/></div><p className="mt-3 text-xs text-muted">Sin obligación de contratar.</p></div></section>
-      <footer id="recursos" data-pilot-section className="border-t border-white/10 px-5 py-10 sm:px-8"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-5"><div><img src={PROFILE_IMAGE} alt="Cristian Núñez" className="h-8 w-auto max-w-[155px] object-contain"/><p className="mt-3 text-xs text-muted">Método REBUILD · Cristian Núñez</p></div><div className="flex flex-wrap items-center gap-4 text-xs text-muted"><button type="button" onClick={()=>setIsEbooksOpen(true)}>E-books y recursos ↗</button><a href={whatsappUrl} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a><a href="https://metodorebuild.com/" target="_blank" rel="noopener noreferrer">Portal alumnos ↗</a><button type="button" onClick={()=>choose("settings")} className="text-accent">Preferencias de cookies</button></div></div></footer>
+      <footer id="recursos" data-pilot-section className="border-t border-white/10 px-5 py-10 sm:px-8"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-5"><div><img src={PROFILE_IMAGE} alt="Cristian Núñez" className="h-8 w-auto max-w-[155px] object-contain"/><p className="mt-3 text-xs text-muted">Método REBUILD · Cristian Núñez</p></div><div className="flex flex-wrap items-center gap-4 text-xs text-muted"><a href={whatsappUrl} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a><a href="https://metodorebuild.com/" target="_blank" rel="noopener noreferrer">Portal alumnos ↗</a><button type="button" onClick={()=>choose("settings")} className="text-accent">Preferencias de cookies</button></div></div></footer>
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-ink/95 px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur md:hidden"><a className="btn-primary w-full" href={SCHEDULE_CALL_URL} target="_blank" rel="noopener noreferrer" onClick={()=>book('móvil fijo')}>Agendar valoración ↗</a></div>
-      <EbooksModal isOpen={isEbooksOpen} onClose={()=>setIsEbooksOpen(false)}/><AboutStoryModal isOpen={isAboutOpen} onClose={()=>setIsAboutOpen(false)}/><TestimonialsModal isOpen={areTestimonialsOpen} onClose={()=>setAreTestimonialsOpen(false)}/>
+      <AboutStoryModal isOpen={isAboutOpen} onClose={()=>setIsAboutOpen(false)}/><TestimonialsModal isOpen={areTestimonialsOpen} onClose={()=>setAreTestimonialsOpen(false)}/>
       {(choice==='unset'||choice==='settings')&&(
         <aside aria-labelledby="cn-cookie-title" className="fixed inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] z-[80] mx-auto w-auto max-w-[350px] rounded-2xl border border-white/15 bg-[#192632] p-4 shadow-[0_12px_40px_rgba(0,0,0,.25)] md:inset-x-auto md:bottom-5 md:right-5 md:mx-0 md:w-[350px]">
           <h2 id="cn-cookie-title" className="text-base font-semibold leading-tight text-smoke">¿Unas cookies? <span aria-hidden="true">🍪</span></h2>
